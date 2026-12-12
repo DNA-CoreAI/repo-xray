@@ -1,0 +1,40 @@
+# Build outputs
+/repo-xray
+/repo-xray.exe
+/repo_xray
+/repo_xray.exe
+*.exe
+*.dll
+*.so
+*.a
+*.o
+*.obj
+
+# Go test/coverage artifacts
+*.test
+*.out
+coverage.*
+
+# X-ray output artifacts (generated, never commit scan results of other repos)
+xray_report.html
+xray_snapshot.json
+xray_baseline.json
+baseline.json
+results/
+
+# Python cache (example repos may contain .py)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor/OS noise
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Local scratch
+tmp/
+*.log

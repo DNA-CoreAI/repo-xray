@@ -1,0 +1,21 @@
+# Go sources keep LF line endings for stable cross-platform builds
+*.go    text eol=lf
+
+# DNA-IR source modules
+*.dna   linguist-language=DNA-IR text eol=lf
+
+# Shell scripts must keep LF
+*.sh    text eol=lf
+
+# CI / YAML
+*.yml   text eol=lf
+*.yaml  text eol=lf
+
+# Markdown / docs
+*.md    text eol=lf
+
+# Native/build artifacts are binary
+*.exe   binary
+*.dll   binary
+*.so    binary
+*.a     binary

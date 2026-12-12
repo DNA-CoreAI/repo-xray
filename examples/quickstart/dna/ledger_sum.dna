@@ -1,0 +1,16 @@
+// Example DNA-IR v0.1 module for the repo-xray quickstart.
+// Compile-check it with dnac from https://github.com/DNA-CoreAI/dna-llm-lang:
+//   dnac check examples/quickstart/dna/ledger_sum.dna
+@module ledger_sum;
+@budget(mem = 1MB, steps = 4096);
+
+@data LedgerBatch {
+    amounts: vec<i64, 128>;
+    count:   i32;
+}
+
+@exact sum_batch(b: LedgerBatch) -> exact<64> {
+    return sum(b.amounts);
+}
+
+@export c_abi sum_batch(b: LedgerBatch) -> i64;

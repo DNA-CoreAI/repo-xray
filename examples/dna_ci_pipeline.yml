@@ -1,0 +1,49 @@
+# Drop-in GitHub Actions pipeline for repositories that combine DNA-IR modules
+# with Go / Python / TypeScript consumers.
+#
+# The closed loop:
+#   1. dnac check        -> grammar + compile-time resource-budget gate for every .dna module
+#   2. repo-xray gate    -> whole-repo architecture ratchet: no new cycles, no new
+#                           cross-file wild writes, no complexity blowups, no hot-function
+#                           growth, and no silent .dna @budget inflation
+#
+# Copy this file to .github/workflows/dna_ci_pipeline.yml in your own repository
+# and commit an initial xray_baseline.json (see step "Bootstrap baseline").
+
+name: dna-ci-pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dna-and-architecture-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      # ---- Stage 1: DNA-IR compile-time gate -------------------------------------
+      # dnac rejects modules that violate the grammar or exceed their declared
+      # @budget(mem = ..., steps = ...) before any code generation happens.
+      - name: Build dnac (dna-llm-lang)
+        run: |
+          git clone --depth 1 https://github.com/DNA-CoreAI/dna-llm-lang.git /tmp/dna-llm-lang
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -o /tmp/dnac /tmp/dna-llm-lang/compiler/dnac.cpp
+
+      - name: dnac check all .dna modules
+        run: |
+          find . -name '*.dna' -not -path './vendor/*' -print0 | xargs -0 -I{} /tmp/dnac check {}
+
+      # ---- Stage 2: whole-repo architecture ratchet ------------------------------
+      - name: Install repo-xray
+        run: go install github.com/DNA-CoreAI/repo-xray@latest
+
+      # Bootstrap baseline (run once locally, then commit xray_baseline.json):
+      #   repo-xray --repo . --json xray_baseline.json --html xray_report.html
+      - name: repo-xray diff-gate with ratchet
+        run: repo-xray --repo . --diff-gate xray_baseline.json --ratchet --git-commits 0

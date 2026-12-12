@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-self-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: Unit tests
+        run: go test ./...
+
+      - name: Build repo-xray
+        run: go build -o repo-xray .
+
+      # Dogfood gate, round 1: freeze the water-line baseline of this very repo.
+      - name: X-ray baseline (round 1)
+        run: ./repo-xray --repo . --json xray_baseline.json --git-commits 0
+
+      # Dogfood gate, round 2: an unchanged tree must always PASS the ratchet.
+      # Any future PR that introduces new cycles, wild writes, complexity
+      # blowups, hot-function growth or .dna budget inflation fails here.
+      - name: Ratchet diff-gate self-check (round 2)
+        run: ./repo-xray --repo . --diff-gate xray_baseline.json --ratchet --git-commits 0
+
+      # The quickstart example must stay scannable and healthy in all 4 languages.
+      - name: Scan quickstart example (Go + Python + TS + DNA-IR)
+        run: ./repo-xray --repo examples/quickstart --json /tmp/quickstart_snapshot.json --git-commits 0
