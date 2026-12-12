@@ -79,6 +79,11 @@ func loadReportFromRefOrJSON(repoDir, spec string, gitLimit int, extraExcludes [
 		_ = os.MkdirAll(filepath.Dir(dst), 0o755)
 		_ = os.WriteFile(dst, blob, 0o644)
 	}
+	// The tar reader stops at the end-of-archive marker, but `git archive` writes
+	// trailing zero-padding after it. Those unread bytes can fill the OS pipe
+	// buffer (observed on Windows: exactly 8192 trailing bytes), leaving git
+	// blocked on write forever so cmd.Wait() deadlocks. Drain the tail first.
+	_, _ = io.Copy(io.Discard, stdout)
 	if err := cmd.Wait(); err != nil {
 		return nil, fmt.Errorf("git archive %s failed: %w", spec, err)
 	}
