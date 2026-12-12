@@ -321,3 +321,11 @@ repo-xray --repo . --diff-gate xray_baseline.json --ratchet --git-commits 0   # 
 ```
 
 许可证：MIT。
+
+## Ecosystem & Maintainers
+
+Built and maintained by **DNA-CoreAI** (谛纳科技).
+
+- **[`repo-xray`](https://github.com/DNA-CoreAI/repo-xray)** — Multi-language architecture X-ray with `--diff-gate`, `--ratchet`, and `--refactor`.
+- **[`dna-llm-lang`](https://github.com/DNA-CoreAI/dna-llm-lang)** — Minimal AI-native language (`.dna`) & deterministic C++/Rust/C translator.
+- **DNA-Seed** — Local-CPU deterministic dual-core engine & benchmarks · Website: `dinadna.com` · Contact: `dina@dinadna.com`
